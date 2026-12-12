@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { getJob } from "@/lib/readiness/jobs";
 import type { ReadinessJob, ScanResult } from "@/lib/readiness/types";
@@ -7,9 +7,21 @@ import type { ReadinessJob, ScanResult } from "@/lib/readiness/types";
  * Two downloads:
  * - default: every field, including site names and addresses. For your own checking only.
  * - ?public=1: names, addresses and error text removed, safe to publish with the report.
+ *   Ids are random, and rows are shuffled within each group. The sample can be
+ *   re-drawn from the published seed, so an id derived from the site, or a row
+ *   order that follows the draw, would let anyone match a row back to a site.
  */
-function toPublicRecord(r: ScanResult, seed: number) {
-  const id = createHash("sha256").update(`${seed}:${r.site_id}`).digest("hex").slice(0, 12);
+function shuffled<T>(items: T[]): T[] {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function toPublicRecord(r: ScanResult) {
+  const id = randomBytes(6).toString("hex");
   return {
     id,
     stratum: r.stratum,
@@ -33,6 +45,16 @@ function toPublicRecord(r: ScanResult, seed: number) {
   };
 }
 
+function publicResults(results: ScanResult[]) {
+  const byGroup = new Map<string, ScanResult[]>();
+  for (const r of results) {
+    const list = byGroup.get(r.stratum) ?? [];
+    list.push(r);
+    byGroup.set(r.stratum, list);
+  }
+  return [...byGroup.values()].flatMap((group) => shuffled(group).map(toPublicRecord));
+}
+
 function publicMeta(job: ReadinessJob) {
   return {
     id: job.id,
@@ -43,7 +65,7 @@ function publicMeta(job: ReadinessJob) {
     },
     summary: job.aggregate?.summaryLine,
     note:
-      "Site names, addresses and error text are removed. Ids are one-way hashes of the site id and the seed.",
+      "Site names, addresses and error text are removed. Ids are random and rows are shuffled within each group, so a row cannot be matched to a site. Dates are in UTC.",
   };
 }
 
@@ -65,7 +87,7 @@ export async function GET(
       {
         meta: publicMeta(job),
         reach: job.aggregate?.reach,
-        results: job.results.map((r) => toPublicRecord(r, job.params.seed)),
+        results: publicResults(job.results),
       },
       {
         headers: {

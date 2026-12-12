@@ -123,7 +123,8 @@ Before giving up, the scanner tries the same address with and without `www.`, wa
 
 ## Outputs
 
-- **Public data (names removed)** — de-identified per-site records (site IDs are one-way hashed with the seed; names, addresses and error text are removed), plus the group tables. This is the file to publish.
+- **Public data (names removed)** — de-identified per-site records (site IDs are random and rows are shuffled within each group, so a row cannot be matched to a site; names, addresses and error text are removed), plus the group tables. This is the file to publish.
+  Cycle 1's public file is in [`data/cycle-1/`](data/cycle-1/), with a script that recomputes every figure in the report.
 - **Full JSON (private)** — includes site names and addresses. Keep it for your own checking. Do not publish it.
 
 Every record carries the scanner version and the axe-core version, so results from different versions are never mixed without anyone noticing. Report the "run settings" line (sites per group, seed, delay) with any figures you share.

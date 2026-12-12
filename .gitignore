@@ -43,3 +43,7 @@ next-env.d.ts
 
 # test build output
 /.tmp/
+
+# private scan results contain site names and addresses: never commit them
+readiness-results-*.json
+!data/cycle-1/readiness-results-public.json
