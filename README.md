@@ -1,5 +1,7 @@
 # Title II Readiness Index — scanner and portal
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25128354.svg)](https://doi.org/10.5281/zenodo.25128354)
+
 A small research tool that measures how ready U.S. public colleges and local governments are for the web accessibility rule in ADA Title II (WCAG 2.1 Level AA), and publishes the results as open, aggregate data.
 
 It is **not** a tool you point at your own website. One person (the project maintainer) runs it on a random sample of public sites, and everyone else reads the published report and data. Skip to [What you get](#what-you-get) if you only want to know what the output looks like.
@@ -241,7 +243,11 @@ Run it only on a machine where Playwright's Chromium is installed. Jobs live in 
 
 ## How to cite
 
-> Dandi, D. *Title II Readiness Index: scanner and data, cycle 1.* November 16, 2026.
+> Dandi, D. *Title II Readiness Index: scanner and data, cycle 1.* November 16, 2026. https://doi.org/10.5281/zenodo.25128354
+
+- **Concept DOI** (always the latest release): [10.5281/zenodo.25128354](https://doi.org/10.5281/zenodo.25128354)
+- **This version (v0.2.0)**: [10.5281/zenodo.25128355](https://doi.org/10.5281/zenodo.25128355)
+- Zenodo record: https://zenodo.org/records/25128355
 
 ## Roadmap
 
